@@ -87,7 +87,7 @@ router.post('/user/signup', async (req, res) => {
     const passwordHash = await bcrypt.hash(password, 10);
     await conn.beginTransaction();
 
-    const tempSid = `TEMP-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+   const tempSid = `T${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
     const [insertRes] = await conn.query(
       `INSERT INTO students (student_id, full_name, email, mobile_number, password_hash)
        VALUES (?, ?, ?, ?, ?)`,
