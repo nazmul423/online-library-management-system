@@ -87,7 +87,7 @@ router.post('/user/signup', async (req, res) => {
     const passwordHash = await bcrypt.hash(password, 10);
     await conn.beginTransaction();
 
-   const tempSid = `T${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
+    const tempSid = `T${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
     const [insertRes] = await conn.query(
       `INSERT INTO students (student_id, full_name, email, mobile_number, password_hash)
        VALUES (?, ?, ?, ?, ?)`,
@@ -114,12 +114,13 @@ router.post('/user/signup', async (req, res) => {
   } catch (err) {
     await conn.rollback();
     console.error('User signup error:', err);
-    res.status(500).json({ message: 'Server error during registration.' });
+    res.status(500).json({
+      message: err.sqlMessage || err.message || 'Server error during registration.',
+    });
   } finally {
     conn.release();
   }
 });
-
 // ৩. Student Password Recovery
 router.post('/user/recover-password', async (req, res) => {
   try {
